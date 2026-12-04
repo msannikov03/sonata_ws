@@ -1,6 +1,6 @@
 # CloudDiffusion (Sonata-LiDiff + VoxFormerDepthPro)
 
-Code for the SMC 2026 **CloudDiffusion** paper (with an RA-L companion): diffusion-based
+Code for the IEEE SMC 2026 **CloudDiffusion** paper: diffusion-based
 3D semantic scene completion on SemanticKITTI, built on a frozen **Sonata** encoder and a
 **coordinate-space diffusion** teacher, plus a multi-token Gaussian VAE and a drift-reduced
 ground-truth ("boost v2") build.
@@ -22,7 +22,7 @@ RGB (Depth Pro), and comparing both pipelines end-to-end.
 | GT v2 / v1 Chamfer | **CD 0.024 / 0.396** | `evaluate_ral_metrics.py` (via `run_ral_metrics_all.sh`) | `eval_v2gt_fullval/.../all_metrics.json`, `eval_v1gt_fullval/.../all_metrics.json` |
 | Drift-reduced GT build (boost v2) | — | `data/map_from_scans_boost_v2.py` + `scripts/run_boost_v2_gt.sh` | `data/MAP_FROM_SCANS_BOOST_V2_RUNBOOK.md` |
 | Inference latency | **209 ms** | `run_latency_benchmark.py` | `results/apr17_morning/latency_benchmark.json` |
-| RA-L stats (Wilcoxon) | — | `verify_ral_numbers.py`, `wilcoxon_test.py` | root `eval_*.json` summaries |
+| Significance tests (Wilcoxon) | — | `verify_ral_numbers.py`, `wilcoxon_test.py` | root `eval_*.json` summaries |
 
 > **Naming trap:** the final multi-token Gaussian VAE is the **un-suffixed**
 > `models/point_cloud_vae.py`. The file named `models/point_cloud_vae_v2.py`
