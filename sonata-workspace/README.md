@@ -17,7 +17,7 @@ RGB (Depth Pro), and comparing both pipelines end-to-end.
 
 | Component | Number | Entry point | Canonical artifact |
 |---|---|---|---|
-| Multi-token Gaussian VAE | **CD 0.120** | `training/train_point_vae.py` (train) → `eval_vae_multitoken.py` (eval) | `models/point_cloud_vae.py` (`PointCloudVAE`) |
+| Multi-token Gaussian VAE | **CD 0.120** | `training/train_point_vae_v3.py` (train) → `evaluate_vae_v3.py` (eval) | `models/point_cloud_vae.py` (`PointCloudVAE`) |
 | Coordinate-space diffusion teacher | — | `training/train_diffusion.py` → `checkpoints/diffusion_v2gt/best_model.pth` | `models/diffusion_module.py` (`SceneCompletionDiffusion`) |
 | GT v2 / v1 Chamfer | **CD 0.024 / 0.396** | `evaluate_ral_metrics.py` (via `run_ral_metrics_all.sh`) | `eval_v2gt_fullval/.../all_metrics.json`, `eval_v1gt_fullval/.../all_metrics.json` |
 | Drift-reduced GT build (boost v2) | — | `data/map_from_scans_boost_v2.py` + `scripts/run_boost_v2_gt.sh` | `data/MAP_FROM_SCANS_BOOST_V2_RUNBOOK.md` |
@@ -33,17 +33,18 @@ RGB (Depth Pro), and comparing both pipelines end-to-end.
 1. **Install** (from this `sonata-workspace/` dir): `pip install -e .` (needs `requirements.txt`, now present).
 2. **Build the GT** first — the dataset loads `ground_truth/<seq>/<id>.npz`. Run the boost-v2
    pipeline per `data/MAP_FROM_SCANS_BOOST_V2_RUNBOOK.md` (writes into `ground_truth/`).
-3. **Train the VAE** (final config; the README §6.1 command, *not* the older
-   `run_vae_training.sh` which encodes a smaller/stale config):
+3. **Train the VAE.** The script defaults are the paper's configuration (32 latent tokens,
+   5 cross-attention decoder blocks, 8,000 decoded points); checkpoints go to
+   `checkpoints/point_vae_v3/`. The older `training/train_point_vae.py` and
+   `run_vae_training.sh` encode a smaller, earlier configuration.
    ```bash
-   python training/train_point_vae.py \
-     --data_path <DATASET_ROOT>/sonata_depth_pro \
-     --output_dir checkpoints/point_vae_multitoken \
-     --latent_dim 1024 --num_latent_tokens 16 \
-     --num_decoded_points 4096 --num_dec_blocks 3 --beta_kl 1e-4
+   python training/train_point_vae_v3.py --data_path <DATASET_ROOT>/sonata_depth_pro
    ```
-4. **Eval**: `python eval_vae_multitoken.py` (expects the checkpoint under
-   `checkpoints/point_vae_multitoken/`).
+4. **Eval** (50 frames of sequence 08 by default):
+   ```bash
+   python evaluate_vae_v3.py --data_path <DATASET_ROOT>/sonata_depth_pro \
+     --ckpt checkpoints/point_vae_v3/best_point_vae.pth
+   ```
 
 Replace `<DATASET_ROOT>` with your SemanticKITTI / `sonata_depth_pro` root. Many scripts in
 this repo still hardcode personal absolute paths (`/home/anywherevla/...`, `~/Simon_ws/...`);
